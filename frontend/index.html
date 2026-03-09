@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Egan Ravindran · Ask Me Anything</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Palette from screenshot — dark walnut → caramel → amber → cream */
+      --walnut:    #6b4f38;
+      --caramel:   #a87d5e;
+      --amber:     #e8a96a;
+      --cream:     #f5ddb8;
+      --cream-lt:  #fdf0d8;
+
+      /* Derived tokens */
+      --bg:           #3d2c1e;        /* deeper than walnut for bg */
+      --surface:      #4e3826;        /* cards / surfaces */
+      --surface2:     #5c4430;        /* slightly lighter surface */
+      --border:       #7a5a3e;
+      --border-lt:    #9c7858;
+      --text:         #f5ddb8;        /* cream as main text */
+      --text-dim:     #c8a882;
+      --muted:        #9c7858;
+      --accent:       #e8a96a;        /* amber as accent */
+      --accent-warm:  #d4894a;
+      --user-bg:      #5c3e22;
+      --user-border:  #8a6040;
+      --ai-bg:        #3d2c1e;
+      --ai-border:    #6b4f38;
+
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans:  'Josefin Sans', sans-serif;
+      --radius: 10px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.7;
+      overflow: hidden;
+    }
+
+    /* Warm paper texture overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999;
+    }
+
+    /* Subtle warm vignette */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(30, 18, 8, 0.45) 100%);
+      pointer-events: none; z-index: 9998;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 18px 28px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, rgba(78,56,38,0.6) 0%, transparent 100%);
+    }
+
+    .avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--amber) 0%, var(--caramel) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 16px rgba(232, 169, 106, 0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+
+    .header-text h1 {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+    }
+
+    .header-text p {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 1px;
+      font-weight: 300;
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(232, 169, 106, 0.1);
+      border: 1px solid rgba(232, 169, 106, 0.25);
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 6px var(--amber);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* ── CHAT AREA ── */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── WELCOME STATE ── */
+    #welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      text-align: center;
+      gap: 20px;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .welcome-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .welcome-title {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 6vw, 48px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--cream);
+      line-height: 1.15;
+    }
+
+    .welcome-title strong {
+      font-weight: 600;
+      font-style: normal;
+      color: var(--amber);
+    }
+
+    .welcome-divider {
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-lt), transparent);
+    }
+
+    .welcome-sub {
+      font-size: 13px;
+      color: var(--text-dim);
+      max-width: 380px;
+      line-height: 1.85;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .chip {
+      background: rgba(168, 125, 94, 0.12);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      padding: 7px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(232, 169, 106, 0.1);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(232, 169, 106, 0.12);
+    }
+
+    /* ── MESSAGES ── */
+    .msg {
+      display: flex;
+      gap: 12px;
+      animation: fadeUp 0.22s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-icon {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg.user .msg-icon {
+      background: var(--user-bg);
+      border: 1px solid var(--user-border);
+    }
+
+    .msg.ai .msg-icon {
+      background: linear-gradient(135deg, var(--amber), var(--caramel));
+      box-shadow: 0 2px 8px rgba(232, 169, 106, 0.25);
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      max-width: calc(100% - 46px);
+      line-height: 1.8;
+      font-size: 13.5px;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+    }
+
+    .msg.user .bubble {
+      background: var(--user-bg);
+      border: 1px solid var(--user-border);
+      color: var(--cream-lt);
+    }
+
+    .msg.ai .bubble {
+      background: rgba(78, 56, 38, 0.7);
+      border: 1px solid var(--ai-border);
+      color: var(--text);
+      backdrop-filter: blur(4px);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px; height: 13px;
+      background: var(--amber);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink 0.85s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .error-bubble {
+      background: rgba(180, 60, 40, 0.12);
+      border: 1px solid rgba(200, 80, 60, 0.3);
+      color: #e8a090;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 300;
+    }
+
+    /* ── INPUT AREA ── */
+    #input-area {
+      padding: 14px 24px 20px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      background: linear-gradient(0deg, rgba(61,44,30,0.8) 0%, transparent 100%);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 10px 10px 18px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(232, 169, 106, 0.1);
+    }
+
+    #user-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.6;
+      resize: none;
+      max-height: 120px;
+      min-height: 22px;
+      overflow-y: auto;
+      letter-spacing: 0.02em;
+    }
+
+    #user-input::placeholder { color: var(--muted); }
+
+    #send-btn {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--amber), var(--accent-warm));
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      color: #2a1a0a;
+      box-shadow: 0 2px 8px rgba(232, 169, 106, 0.25);
+    }
+
+    #send-btn:hover:not(:disabled) {
+      transform: scale(1.07);
+      box-shadow: 0 4px 14px rgba(232, 169, 106, 0.4);
+    }
+
+    #send-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    #send-btn svg { width: 15px; height: 15px; }
+
+    .input-hint {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 9px;
+      letter-spacing: 0.06em;
+      font-weight: 300;
+    }
+
+    .input-hint kbd {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-family: var(--font-sans);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="avatar">🧠</div>
+    <div class="header-text">
+      <h1>Egan Ravindran</h1>
+      <p>Cybersecurity &amp; CS Student · Ask me anything</p>
+    </div>
+    <div class="header-right">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        Local AI
+      </div>
+    </div>
+  </header>
+
+  <div id="messages">
+    <div id="welcome">
+      <div class="welcome-eyebrow">Interactive Resume</div>
+      <div class="welcome-title">
+        Hi, I'm <strong>Egan's</strong><br />AI twin.
+      </div>
+      <div class="welcome-divider"></div>
+      <p class="welcome-sub">
+        Ask me about my background, skills, or what I'm looking for.
+        I'll answer straight from the resume — no fluff.
+      </p>
+      <div class="chips">
+        <button class="chip" onclick="sendChip(this)">What cybersecurity experience do you have?</button>
+        <button class="chip" onclick="sendChip(this)">Tell me about your CyberPatriot results.</button>
+        <button class="chip" onclick="sendChip(this)">What programming languages do you know?</button>
+        <button class="chip" onclick="sendChip(this)">What's your quantum computing work?</button>
+        <button class="chip" onclick="sendChip(this)">What kind of opportunities are you looking for?</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="input-area">
+    <div class="input-row">
+      <textarea
+        id="user-input"
+        rows="1"
+        placeholder="Ask about my experience, skills, or projects…"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button id="send-btn" onclick="sendMessage()" title="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+  </div>
+</div>
+
+<script>
+  const API_BASE = 'http://localhost:8000';
+  let isStreaming = false;
+  const history = [];
+
+  const messagesEl = document.getElementById('messages');
+  const inputEl    = document.getElementById('user-input');
+  const sendBtn    = document.getElementById('send-btn');
+  const welcomeEl  = document.getElementById('welcome');
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function sendChip(btn) {
+    inputEl.value = btn.textContent.trim();
+    autoResize(inputEl);
+    sendMessage();
+  }
+
+  function hideWelcome() {
+    if (welcomeEl && welcomeEl.parentNode) {
+      welcomeEl.style.opacity = '0';
+      welcomeEl.style.transition = 'opacity 0.3s ease';
+      setTimeout(() => welcomeEl.remove(), 300);
+    }
+  }
+
+  function appendMessage(role, text) {
+    hideWelcome();
+    const div    = document.createElement('div');
+    div.className = `msg ${role}`;
+    const icon   = document.createElement('div');
+    icon.className = 'msg-icon';
+    icon.textContent = role === 'user' ? '👤' : '🤖';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    div.appendChild(icon);
+    div.appendChild(bubble);
+    messagesEl.appendChild(div);
+    scrollBottom();
+    return bubble;
+  }
+
+  function appendError(text) {
+    hideWelcome();
+    const div = document.createElement('div');
+    div.className = 'error-bubble';
+    div.textContent = '⚠ ' + text;
+    messagesEl.appendChild(div);
+    scrollBottom();
+  }
+
+  function scrollBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  async function sendMessage() {
+    if (isStreaming) return;
+    const text = inputEl.value.trim();
+    if (!text) return;
+
+    inputEl.value = '';
+    autoResize(inputEl);
+    isStreaming = true;
+    sendBtn.disabled = true;
+
+    appendMessage('user', text);
+
+    const aiBubble = appendMessage('ai', '');
+    const cursor   = document.createElement('span');
+    cursor.className = 'cursor';
+    aiBubble.appendChild(cursor);
+
+    let fullResponse = '';
+
+    try {
+      const res = await fetch(`${API_BASE}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Request failed');
+      }
+
+      const reader  = res.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        for (const line of chunk.split('\n')) {
+          if (!line.startsWith('data:')) continue;
+          const raw = line.slice(5).trim();
+          if (raw === '[DONE]') break;
+          try {
+            const payload = JSON.parse(raw);
+            if (payload.error) throw new Error(payload.error);
+            if (payload.token) {
+              fullResponse += payload.token;
+              aiBubble.textContent = fullResponse;
+              aiBubble.appendChild(cursor);
+              scrollBottom();
+            }
+          } catch (e) {
+            if (e.message !== 'Unexpected end of JSON input') throw e;
+          }
+        }
+      }
+    } catch (err) {
+      aiBubble.remove();
+      appendError(err.message);
+      isStreaming = false;
+      sendBtn.disabled = false;
+      return;
+    }
+
+    cursor.remove();
+    history.push({ role: 'user',      content: text });
+    history.push({ role: 'assistant', content: fullResponse });
+    isStreaming = false;
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+</script>
+</body>
+</html>

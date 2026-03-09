@@ -1,0 +1,12 @@
+# resume-chatbot configuration
+
+ollama:
+  url: http://localhost:11434
+  model: mistral          # alternatives: llama3, phi3, gemma2
+
+server:
+  host: 0.0.0.0
+  port: 8000
+
+resume:
+  path: ./data/resume.md
